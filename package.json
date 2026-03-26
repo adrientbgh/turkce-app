@@ -1,0 +1,16 @@
+{
+  "name": "turkce-app",
+  "private": true,
+  "workspaces": [
+    "web-app",
+    "mobile-app",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "cd web-app && npm run dev",
+    "dev:mobile": "cd mobile-app && npx expo start",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}

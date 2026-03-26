@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Türkçe App - Turkish Language Learning Platform
 
 ## Project Overview
@@ -49,19 +53,30 @@ turkce-app/
 - **Student Progress**: Per-student tracking: exercise completion rate, accuracy, vocabulary mastery (spaced repetition), identified weak areas.
 - **Spaced Repetition**: SM-2 algorithm for vocabulary review scheduling on mobile.
 
+## Bootstrap
+
+The monorepo scaffold must be initialized before anything else:
+
+```bash
+chmod +x setup.sh && ./setup.sh   # Creates package.json, shared/, etc.
+npm install                        # Install all workspaces
+```
+
 ## Commands
 
 ```bash
 # Root
-npm install               # Install all workspaces
-npm run dev               # Start web + Supabase locally
+npm run dev               # Start web app (localhost:3000)
+npm run dev:mobile        # Start Expo dev server
 npm run typecheck         # TS check all packages
 npm run lint              # ESLint all packages
+npm run test              # Run all tests
 
 # Web
 cd web-app && npm run dev          # localhost:3000
 cd web-app && npm run build        # Production build
-cd web-app && npm run test         # Vitest
+cd web-app && npm run test         # Vitest (all)
+cd web-app && npm run test -- --run src/path/to/file.test.ts  # Single test file
 
 # Mobile
 cd mobile-app && npx expo start   # Expo dev server
@@ -77,7 +92,7 @@ npx supabase gen types typescript --local > shared/types/database.ts
 - TypeScript strict mode, zero `any`
 - Functional components only
 - async/await, no .then() chains
-- All DB calls through shared Supabase client (`/shared/lib/supabase.ts`)
+- All DB calls through shared Supabase client (`/shared/lib/supabase.ts`); import via `@turkce/shared`
 - Tailwind CSS for web, NativeWind for mobile
 - shadcn/ui for web components (don't reinvent what exists)
 - Named exports preferred over default exports
@@ -129,6 +144,18 @@ Summary:
 - Use `/generate-test [flow description]` to auto-generate Playwright test files
 - E2E tests go in `web-app/tests/e2e/`
 - Always test Turkish character rendering, responsive layouts (1440/1024/768), and dark mode
+
+## Custom Slash Commands
+
+| Command            | What it does                                               |
+|--------------------|------------------------------------------------------------|
+| `/feature X`       | Scaffold a full feature across web + mobile + DB           |
+| `/exercise-type X` | Add a new exercise type (web builder + mobile runner)      |
+| `/migration X`     | Create a Supabase migration                                |
+| `/status`          | Check project state (types, lint, tests, plan progress)    |
+| `/improve-prompt X`| Review and improve an AI edge function prompt              |
+| `/test-ui X`       | Test a page with Playwright (real browser)                 |
+| `/generate-test X` | Generate a Playwright test file from a flow description    |
 
 ## MCP Servers
 
