@@ -150,44 +150,57 @@ export function AiPanel({ whiteboardContent = '', vocabContext, grammarContext, 
 
 function MessageBubble({ message, onInsert }: { message: ChatMessage; onInsert?: (text: string) => void }) {
   const isUser = message.role === 'user'
-  const [inserted, setInserted] = useState(false)
+  const [actionState, setActionState] = useState<'idle' | 'inserted' | 'dismissed'>('idle')
 
-  const handleInsert = () => {
+  const handleAddToWhiteboard = () => {
     if (!message.insertable_content || !onInsert) return
     onInsert(message.insertable_content)
-    setInserted(true)
-    setTimeout(() => setInserted(false), 2500)
+    setActionState('inserted')
+  }
+
+  const handleDismiss = () => {
+    setActionState('dismissed')
   }
 
   return (
-    <div className={cn('flex flex-col gap-0.5', isUser && 'items-end')}>
+    <div className={cn('flex flex-col gap-0.5', isUser ? 'items-end' : 'items-start')}>
       <div
         className={cn(
-          'px-2.5 py-2 text-xs leading-relaxed max-w-[95%]',
+          'px-2.5 py-2 text-xs leading-relaxed max-w-[95%] relative',
           isUser
-            ? 'bg-concrete-900 text-concrete-50 font-mono'
-            : 'bg-white border border-concrete-100 text-concrete-800'
+            ? 'bg-concrete-100 text-concrete-800'
+            : 'bg-vermilion-50 border-l-2 border-vermilion-200 text-concrete-800'
         )}
       >
+        {!isUser && (
+          <span className="block text-[10px] font-mono text-vermilion-400 mb-1">AI</span>
+        )}
         <FormattedText text={message.content} />
       </div>
 
-      {message.insertable_content && onInsert && (
-        <button
-          onClick={handleInsert}
-          className={cn(
-            'flex items-center gap-1.5 px-2 py-1 text-xs font-mono transition-colors border',
-            inserted
-              ? 'border-green-300 text-green-700 bg-green-50'
-              : 'border-vermilion-200 text-vermilion-600 hover:bg-vermilion-50'
-          )}
-        >
-          {inserted ? (
-            <><CheckCheck size={11} strokeWidth={1.5} />Inserted</>
-          ) : (
-            <><ClipboardPaste size={11} strokeWidth={1.5} />Insert into whiteboard</>
-          )}
-        </button>
+      {message.insertable_content && onInsert && actionState === 'idle' && (
+        <div className="flex items-center gap-1.5 mt-0.5">
+          <button
+            onClick={handleAddToWhiteboard}
+            className="flex items-center gap-1.5 px-2.5 h-6 text-xs font-mono bg-vermilion-500 text-white hover:bg-vermilion-600 transition-colors"
+          >
+            <ClipboardPaste size={10} strokeWidth={1.5} />
+            Add to whiteboard
+          </button>
+          <button
+            onClick={handleDismiss}
+            className="h-6 px-2 text-xs font-mono text-concrete-500 hover:text-concrete-900 transition-colors"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {actionState === 'inserted' && (
+        <span className="flex items-center gap-1 text-xs font-mono text-green-600 mt-0.5">
+          <CheckCheck size={10} strokeWidth={1.5} />
+          Added to whiteboard
+        </span>
       )}
 
       <span className="text-xs font-mono text-concrete-300">

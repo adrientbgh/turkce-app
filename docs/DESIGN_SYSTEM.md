@@ -24,42 +24,80 @@ Think: Japanese stationery design, Muji, morning light through paper screens.
 
 ## WEB APP DESIGN SYSTEM (Atelier Moderne v2)
 
-### Layout Architecture (3-column workspace)
+### Layout Architecture (top nav + canvas + side panel)
 
-The layout is NOT a classic SaaS sidebar+content. It is a 3-column tool workspace:
+The layout is NOT a classic SaaS sidebar+content. It is a full-canvas tool with a horizontal nav bar:
 
 ```
-┌─────┬────────────┬─────────────────────────────────────┐
-│RAIL │  PANEL     │  WORKSPACE                          │
-│52px │  240px     │  flex-1                              │
-│     │            │  ┌───────────────────────┬──────────┐│
-│icons│  lesson    │  │ WHITEBOARD            │ SIDE     ││
-│only │  list /    │  │ (main teaching area)  │ PANEL    ││
-│     │  student   │  │ white bg, full height │ 280px    ││
-│     │  list /    │  │                       │ vocab /  ││
-│     │  exercise  │  │                       │ grammar /││
-│dark │  list      │  │                       │ notes    ││
-│bg   │            │  │                       │          ││
-│     │            │  └───────────────────────┴──────────┘│
-│     │  student   │  toolbar (sticky bottom)             │
-│     │  status    │                                      │
-└─────┴────────────┴─────────────────────────────────────┘
-        40px topstrip with: title | badge | timer | actions
+┌─────────────────────────────────────────────────────────┐
+│  TOP NAV BAR  48px                                      │
+│  Türkçe  Lessons  Exercises  Students  Vocab  Grammar   │
+│  [lesson title + LIVE]              timer  Share  Assign│
+├───────────────────────────────────────┬─────────────────┤
+│                                       │  SIDE PANEL     │
+│           WHITEBOARD                  │  300px          │
+│           (main teaching area)        │                 │
+│           white bg, auto-growing      │  ┌─────────┐   │
+│           parent scrolls              │  │ Vocab   │   │
+│                                       │  │ Grammar │   │
+│                                       │  │ AI      │   │
+│                                       │  └─────────┘   │
+│                                       │  concrete-50 bg │
+│                                       │                 │
+├───────────────────────────────────────┴─────────────────┤
+│  TOOLBAR (bottom center, floating, white bg + border)   │
+│  B  I  U  |  H1  H2  |  Vocab  Gram  |  [AI Assist →]  │
+└─────────────────────────────────────────────────────────┘
 ```
 
 Key rules:
-- Rail: 52px, concrete-900 bg, icons only (18px Lucide, 1.5px stroke), NO text labels
-- Rail active indicator: 2px vermilion-500 bar on left edge, icon turns white
-- Rail logo: 28px vermilion square with white icon, NO rounded corners
-- Panel: 240px, concrete-50 bg, 1px right border. Contains contextual list for current section.
-- Panel items: NO border-radius. Active item has 2px vermilion left border + concrete-100 bg.
-- Topstrip: 40px height, 1px bottom border. Title + live badge + mono timer + action buttons.
-- Workspace: splits into whiteboard (flex-1) + side panel (280px)
-- Whiteboard: pure white bg, 32px-40px padding, content max-width free (uses available space)
-- Side panel: concrete-50 bg, tabbed (Vocab / Grammar / Notes), scrollable
-- Toolbar: sticky bottom of whiteboard, 1px top border, formatting tools + AI assist button
-- ALL corners are sharp (0px radius) on navigation, rail, panel items, toolbar buttons
-- Only exceptions for border-radius: badges (4px), CEFR level pills (4px), cards in other pages (6-8px max)
+- **NO icon rail. NO left sidebar panel.**
+- Top nav: 48px, white bg, 1px bottom border `concrete-200`
+- Top nav logo: "Türkçe" in Syne bold, vermilion hover, links to dashboard
+- Top nav links: DM Sans 13px, `concrete-500` default, `concrete-900` + 2px `vermilion-500` bottom underline when active, zero border-radius
+- Top nav right (lesson mode): timer (JetBrains Mono), Share button (bordered ghost), Assign exercises (vermilion primary), user avatar
+- Whiteboard: pure white bg, 32px-40px padding, flex-1, auto-growing (fieldSizing: content or block list), parent scrolls
+- Side panel: 300px, `concrete-50` bg, 1px left border `concrete-200`, tabbed (Vocab / Grammar / AI)
+- Toolbar: the **ONLY floating element** — sticky bottom of whiteboard, 1px top border, formatting tools + AI assist button
+- ALL corners sharp (0px radius) on nav links, toolbar buttons, status badges
+- Only exceptions: badges (4px), CEFR pills (4px), cards on other pages (6-8px max)
+
+### AI Chat Bubbles (side panel — AI tab)
+
+```
+Teacher messages (user):
+  - Right-aligned (flex justify-end)
+  - concrete-100 bg, concrete-800 text
+  - No border, no badge
+
+AI responses (assistant):
+  - Left-aligned
+  - white bg, vermilion-50 tint (bg-vermilion-50)
+  - 2px left border vermilion-200
+  - Small "AI" badge: top-left or inline, 10px JetBrains Mono, vermilion-400
+
+Structured content preview (when insertable):
+  - Shown below the AI message bubble
+  - Two buttons side by side:
+      "Add to whiteboard" → bg vermilion-500, text white, hover vermilion-600, NO radius
+      "Dismiss"           → ghost (no bg, no border, concrete-500 text, hover concrete-900)
+  - After "Add to whiteboard" is clicked: buttons disappear, content inserted as AI block
+  - After "Dismiss": buttons disappear, content NOT inserted
+```
+
+### AI Blocks (whiteboard, post-insertion)
+
+```
+AI blocks appear inline in the whiteboard writing area when teacher clicks "Add to whiteboard":
+
+  - 2px left border vermilion-200
+  - Background: vermilion-50
+  - Padding: 12px 16px
+  - "AI" label: absolute top-right, 10px JetBrains Mono, vermilion-400
+  - contenteditable="true" — teacher can edit freely after insertion
+  - Dismiss "✕" button: top-right, concrete-400 hover concrete-700
+  - Margin-bottom: 16px (same as note blocks)
+```
 
 ### Color Palette
 
@@ -190,11 +228,12 @@ Grammar annotations (inline):
   - JetBrains Mono, font-size 13px
   - padding: 0 3px
 
-Toolbar (sticky bottom):
+Toolbar (sticky bottom of whiteboard — the ONLY floating element in the lesson view):
   - concrete-50 bg, 1px top border
   - Tool buttons: 30x28px, mono font, NO radius, 1px border on hover
   - Active tool: concrete-900 bg, concrete-50 text
   - AI assist button: vermilion text + border, right-aligned, icon + text
+  - Floats at bottom of whiteboard area, sits above side panel (z-index aware)
 ```
 
 ### Buttons

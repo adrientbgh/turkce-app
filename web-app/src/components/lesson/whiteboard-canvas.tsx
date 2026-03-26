@@ -12,6 +12,11 @@ import { scanWhiteboardContent } from '@/lib/ai/content-scanner'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
+interface AiBlock {
+  id: string
+  content: string
+}
+
 interface VocabItem {
   id: string
   turkish: string
@@ -247,6 +252,39 @@ function GrammarPanel({
   )
 }
 
+// ── AI block (whiteboard) ──────────────────────────────────────────────────
+
+function AiBlockView({
+  block,
+  onDismiss,
+  onContentChange,
+}: {
+  block: AiBlock
+  onDismiss: () => void
+  onContentChange: (id: string, content: string) => void
+}) {
+  return (
+    <div className="relative border-l-2 border-vermilion-200 bg-vermilion-50 px-4 py-3 mb-4 group">
+      <span className="absolute top-2 right-6 text-[10px] font-mono text-vermilion-400 select-none">AI</span>
+      <button
+        onClick={onDismiss}
+        className="absolute top-2 right-1.5 text-concrete-300 hover:text-concrete-700 opacity-0 group-hover:opacity-100 transition-opacity"
+        title="Remove AI block"
+      >
+        <X size={12} strokeWidth={1.5} />
+      </button>
+      <div
+        contentEditable
+        suppressContentEditableWarning
+        onBlur={(e) => onContentChange(block.id, e.currentTarget.innerText)}
+        className="text-base text-concrete-900 outline-none whitespace-pre-wrap min-h-[1.5em]"
+      >
+        {block.content}
+      </div>
+    </div>
+  )
+}
+
 // ── Share modal ────────────────────────────────────────────────────────────
 
 function ShareModal({ url, onClose }: { url: string; onClose: () => void }) {
@@ -314,6 +352,7 @@ export function WhiteboardCanvas({ lessonId }: WhiteboardCanvasProps) {
   const [sidePanelTab, setSidePanelTab] = useState<'vocab' | 'grammar' | 'ai'>('vocab')
   const [lessonTitle] = useState('Selamlaşma — Greetings')
   const [whiteboardContent, setWhiteboardContent] = useState('')
+  const [aiBlocks, setAiBlocks] = useState<AiBlock[]>([])
   const [vocabItems, setVocabItems] = useState<VocabItem[]>(INITIAL_VOCAB)
   const [grammarItems, setGrammarItems] = useState<GrammarItem[]>(INITIAL_GRAMMAR)
   const [isScanning, setIsScanning] = useState(false)
@@ -366,7 +405,15 @@ export function WhiteboardCanvas({ lessonId }: WhiteboardCanvasProps) {
   }
 
   const handleInsertToWhiteboard = (text: string) => {
-    setWhiteboardContent((prev) => prev + (prev.trim() ? '\n\n' : '') + text)
+    setAiBlocks((prev) => [...prev, { id: crypto.randomUUID(), content: text }])
+  }
+
+  const handleAiBlockContentChange = (id: string, content: string) => {
+    setAiBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, content } : b)))
+  }
+
+  const handleAiBlockDismiss = (id: string) => {
+    setAiBlocks((prev) => prev.filter((b) => b.id !== id))
   }
 
   // Context strings passed to AI panel
@@ -437,6 +484,16 @@ export function WhiteboardCanvas({ lessonId }: WhiteboardCanvasProps) {
                 </span>
               </div>
             </div>
+
+            {/* AI blocks — inserted from AI assistant */}
+            {aiBlocks.map((block) => (
+              <AiBlockView
+                key={block.id}
+                block={block}
+                onDismiss={() => handleAiBlockDismiss(block.id)}
+                onContentChange={handleAiBlockContentChange}
+              />
+            ))}
 
             {/* Main writing area — fills remaining space, auto-resizes to content */}
             <textarea
